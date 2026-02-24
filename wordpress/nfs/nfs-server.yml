@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nfs-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      role: nfs-server
+  template:
+    metadata:
+      labels:
+        role: nfs-server
+    spec:
+      containers:
+      - name: nfs-server
+        image: gcr.io/google_containers/volume-nfs:0.8
+        ports:
+          - name: nfs
+            containerPort: 2049
+          - name: mountd
+            containerPort: 20048
+          - name: rpcbind
+            containerPort: 111
+        securityContext:
+          privileged: true
+        volumeMounts:
+          - mountPath: /exports
+            name: mynfs
+      volumes:
+        - name: mynfs
+          azureDisk:
+            kind: Managed
+            diskName: myAKSDisk
+            diskURI: /subscriptions/d79e0410-8e3c-4207-8d0a-1f7885d35859/resourceGroups/MC_t-kido-rg-docker-k8s-us2_k8s_eastus2/providers/Microsoft.Compute/disks/myAKSDisk
